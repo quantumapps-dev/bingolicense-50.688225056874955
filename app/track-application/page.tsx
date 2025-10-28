@@ -1,101 +1,114 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
-import { Search, Calendar, CheckCircle, Clock, XCircle } from "lucide-react";
+import type React from "react"
+
+import { useState } from "react"
+import { Button } from "../../components/ui/button"
+import { Input } from "../../components/ui/input"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
+import { Badge } from "../../components/ui/badge"
+import { Search, Calendar, CheckCircle, Clock, XCircle, User, Mail, Phone, MapPin, Building } from "lucide-react"
 
 interface Application {
-  id: string;
-  status: "pending" | "in_progress" | "completed" | "rejected";
-  createdTime: string;
-  title: string;
-  description?: string;
+  applicationId: string
+  organizationName: string
+  contactPerson: string
+  email: string
+  phone: string
+  organizationAddress: string
+  status: string
+  submittedAt: string
 }
 
 export default function TrackApplication() {
-  const [applicationId, setApplicationId] = useState("");
-  const [application, setApplication] = useState<Application | null>(null);
-  const [isSearched, setIsSearched] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [applicationId, setApplicationId] = useState("")
+  const [application, setApplication] = useState<Application | null>(null)
+  const [isSearched, setIsSearched] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const getStatusColor = (status: string) => {
-    switch (status) {
+    const statusLower = status.toLowerCase()
+    switch (statusLower) {
       case "pending":
-        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+        return "bg-yellow-100 text-yellow-800 border-yellow-200"
       case "in_progress":
-        return "bg-blue-100 text-blue-800 border-blue-200";
+      case "in progress":
+        return "bg-blue-100 text-blue-800 border-blue-200"
       case "completed":
-        return "bg-green-100 text-green-800 border-green-200";
+      case "approved":
+        return "bg-green-100 text-green-800 border-green-200"
       case "rejected":
-        return "bg-red-100 text-red-800 border-red-200";
+        return "bg-red-100 text-red-800 border-red-200"
       default:
-        return "bg-gray-100 text-gray-800 border-gray-200";
+        return "bg-gray-100 text-gray-800 border-gray-200"
     }
-  };
+  }
 
   const getStatusIcon = (status: string) => {
-    switch (status) {
+    const statusLower = status.toLowerCase()
+    switch (statusLower) {
       case "pending":
-        return <Clock className="w-4 h-4" />;
+        return <Clock className="w-4 h-4" />
       case "in_progress":
-        return <Clock className="w-4 h-4" />;
+      case "in progress":
+        return <Clock className="w-4 h-4" />
       case "completed":
-        return <CheckCircle className="w-4 h-4" />;
+      case "approved":
+        return <CheckCircle className="w-4 h-4" />
       case "rejected":
-        return <XCircle className="w-4 h-4" />;
+        return <XCircle className="w-4 h-4" />
       default:
-        return <Clock className="w-4 h-4" />;
+        return <Clock className="w-4 h-4" />
     }
-  };
+  }
 
   const formatDate = (dateString: string) => {
     try {
-      const date = new Date(dateString);
+      const date = new Date(dateString)
       return date.toLocaleDateString("en-US", {
         year: "numeric",
         month: "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
-      });
+      })
     } catch {
-      return "Invalid date";
+      return "Invalid date"
     }
-  };
+  }
 
   const searchApplication = () => {
-    if (!applicationId.trim()) return;
+    if (!applicationId.trim()) return
 
-    setIsLoading(true);
-    setIsSearched(true);
+    setIsLoading(true)
+    setIsSearched(true)
 
     // Simulate API call delay
     setTimeout(() => {
       try {
-        const storedApplications = localStorage.getItem("quantum_applications");
-        if (storedApplications) {
-          const applications: Application[] = JSON.parse(storedApplications);
-          const foundApplication = applications.find(app => app.id === applicationId.trim());
-          setApplication(foundApplication || null);
-        } else {
-          setApplication(null);
+        if (typeof window !== "undefined") {
+          const storedApplications = localStorage.getItem("bingoLicenseApplications")
+          if (storedApplications) {
+            const applications: Application[] = JSON.parse(storedApplications)
+            const foundApplication = applications.find((app) => app.applicationId === applicationId.trim())
+            setApplication(foundApplication || null)
+          } else {
+            setApplication(null)
+          }
         }
       } catch (error) {
-        console.error("Error reading from localStorage:", error);
-        setApplication(null);
+        console.error("Error reading from localStorage:", error)
+        setApplication(null)
       }
-      setIsLoading(false);
-    }, 500);
-  };
+      setIsLoading(false)
+    }, 500)
+  }
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
-      searchApplication();
+      searchApplication()
     }
-  };
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
@@ -105,9 +118,7 @@ export default function TrackApplication() {
           <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <Search className="w-8 h-8 text-blue-600 dark:text-blue-400" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-            Track Your Application
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Track Your Application</h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
             Enter your application ID to check the current status and details of your submission.
           </p>
@@ -116,9 +127,7 @@ export default function TrackApplication() {
         {/* Search Section */}
         <Card className="mb-8 shadow-lg border-0 bg-white dark:bg-gray-800">
           <CardHeader className="text-center pb-4">
-            <CardTitle className="text-xl text-gray-900 dark:text-white">
-              Find Your Application
-            </CardTitle>
+            <CardTitle className="text-xl text-gray-900 dark:text-white">Find Your Application</CardTitle>
             <CardDescription className="text-gray-600 dark:text-gray-300">
               Enter your unique application ID below
             </CardDescription>
@@ -127,7 +136,7 @@ export default function TrackApplication() {
             <div className="space-y-2">
               <Input
                 type="text"
-                placeholder="e.g., APP-2024-001"
+                placeholder="e.g., BL-1234567890-1234"
                 value={applicationId}
                 onChange={(e) => setApplicationId(e.target.value)}
                 onKeyPress={handleKeyPress}
@@ -135,7 +144,7 @@ export default function TrackApplication() {
                 disabled={isLoading}
               />
             </div>
-            <Button 
+            <Button
               onClick={searchApplication}
               disabled={isLoading || !applicationId.trim()}
               className="w-full py-3 text-lg"
@@ -170,37 +179,73 @@ export default function TrackApplication() {
                 </div>
               ) : application ? (
                 <div className="space-y-6">
-                  {/* Application Found */}
                   <div className="border border-green-200 dark:border-green-700 bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                          {application.title}
+                          Bingo License Application
                         </h3>
                         <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                          Application ID: <span className="font-mono font-medium">{application.id}</span>
+                          Application ID: <span className="font-mono font-medium">{application.applicationId}</span>
                         </p>
                       </div>
                       <Badge className={`${getStatusColor(application.status)} flex items-center gap-1`}>
                         {getStatusIcon(application.status)}
-                        {application.status.replace("_", " ").toUpperCase()}
+                        {application.status.toUpperCase()}
                       </Badge>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4">
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                        <Calendar className="w-4 h-4" />
-                        <span>Created: {formatDate(application.createdTime)}</span>
+                    <div className="space-y-4 mb-4">
+                      <div className="flex items-start gap-3">
+                        <Building className="w-5 h-5 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">Organization</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">{application.organizationName}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <User className="w-5 h-5 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">Contact Person</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">{application.contactPerson}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">Email</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">{application.email}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <Phone className="w-5 h-5 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">Phone</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">{application.phone}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">Address</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">{application.organizationAddress}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <Calendar className="w-5 h-5 text-gray-400" />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">Submitted</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">
+                            {formatDate(application.submittedAt)}
+                          </p>
+                        </div>
                       </div>
                     </div>
-
-                    {application.description && (
-                      <div className="mt-4 pt-4 border-t border-green-200 dark:border-green-700">
-                        <p className="text-sm text-gray-700 dark:text-gray-300">
-                          <strong>Description:</strong> {application.description}
-                        </p>
-                      </div>
-                    )}
 
                     {/* Status Timeline */}
                     <div className="mt-6 pt-6 border-t border-green-200 dark:border-green-700">
@@ -209,21 +254,24 @@ export default function TrackApplication() {
                         <div className="flex items-center gap-3 text-sm">
                           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                           <span className="text-gray-600 dark:text-gray-300">Application submitted</span>
-                          <span className="text-gray-400 dark:text-gray-500">({formatDate(application.createdTime)})</span>
+                          <span className="text-gray-400 dark:text-gray-500">
+                            ({formatDate(application.submittedAt)})
+                          </span>
                         </div>
-                        {application.status !== "pending" && (
+                        {application.status.toLowerCase() !== "pending" && (
                           <div className="flex items-center gap-3 text-sm">
                             <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                             <span className="text-gray-600 dark:text-gray-300">Application under review</span>
                           </div>
                         )}
-                        {application.status === "completed" && (
+                        {(application.status.toLowerCase() === "completed" ||
+                          application.status.toLowerCase() === "approved") && (
                           <div className="flex items-center gap-3 text-sm">
                             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                            <span className="text-gray-600 dark:text-gray-300">Application completed</span>
+                            <span className="text-gray-600 dark:text-gray-300">Application approved</span>
                           </div>
                         )}
-                        {application.status === "rejected" && (
+                        {application.status.toLowerCase() === "rejected" && (
                           <div className="flex items-center gap-3 text-sm">
                             <div className="w-2 h-2 bg-red-500 rounded-full"></div>
                             <span className="text-gray-600 dark:text-gray-300">Application rejected</span>
@@ -238,9 +286,7 @@ export default function TrackApplication() {
                   <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Search className="w-8 h-8 text-gray-400 dark:text-gray-500" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    Application Not Found
-                  </h3>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Application Not Found</h3>
                   <p className="text-gray-600 dark:text-gray-300 mb-4">
                     We couldn't find an application with the ID "{applicationId}".
                   </p>
@@ -274,5 +320,5 @@ export default function TrackApplication() {
         )}
       </div>
     </div>
-  );
+  )
 }
